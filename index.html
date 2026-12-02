@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaResolve – WSSC Swat Water & Sewerage Management</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Global Loading Overlay -->
+  <div id="global-loader" class="loader-overlay hidden" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <p id="loader-text">Processing request...</p>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal Title</h3>
+        <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- 1. SPLASH / WELCOME VIEW -->
+  <section id="view-splash" class="auth-wrapper">
+    <div class="splash-card">
+      <div class="splash-top-controls">
+        <button type="button" class="chip-btn" id="splash-lang-btn">اردو / EN</button>
+        <button type="button" class="chip-btn" id="splash-theme-btn">🌙 Dark</button>
+      </div>
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+          <circle cx="32" cy="32" r="30" fill="url(#aquaGrad)" />
+          <path d="M32 13C32 13 20 27.2 20 35.5C20 42.1 25.4 47.5 32 47.5C38.6 47.5 44 42.1 44 35.5C44 27.2 32 13 32 13Z" fill="#ffffff" opacity="0.95"/>
+          <path d="M27 36.5C27 39.2 29.2 41.5 32 41.5" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="aquaGrad" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#0d9488"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="splash-title" data-i18n="appTitle">AquaResolve</h1>
+      <p class="splash-subtitle" data-i18n="appTagline">WSSC Swat Smart Water Supply & Sewerage Operations</p>
+
+      <div class="portal-highlights">
+        <div class="highlight-pill">
+          <span>💧</span>
+          <div>
+            <strong data-i18n="citizenPortal">Citizen Portal</strong>
+            <small data-i18n="citizenDesc">Report issues in under 60s, track & pay bills</small>
+          </div>
+        </div>
+        <div class="highlight-pill">
+          <span>🛠️</span>
+          <div>
+            <strong data-i18n="fieldPortal">Field Operations</strong>
+            <small data-i18n="fieldDesc">GPS check-in, selfie attendance & offline sync</small>
+          </div>
+        </div>
+        <div class="highlight-pill">
+          <span>📊</span>
+          <div>
+            <strong data-i18n="adminPortal">Management & Admin</strong>
+            <small data-i18n="adminDesc">SLA tracking, analytics, approvals & reports</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="splash-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-get-started" data-i18n="getStarted">Get Started / Sign In</button>
+        <button type="button" class="btn btn-outline btn-lg" id="btn-go-register" data-i18n="createCitizenAccount">Create Citizen Account</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. AUTH (LOGIN / REGISTER) VIEW -->
+  <section id="view-auth" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <div class="auth-header">
+        <button type="button" class="icon-btn" id="btn-back-splash" title="Back">←</button>
+        <div class="auth-brand">
+          <span class="brand-dot">💧</span>
+          <strong>AquaResolve</strong>
+        </div>
+        <div class="auth-controls">
+          <button type="button" class="chip-btn" id="auth-lang-btn">اردو</button>
+          <button type="button" class="chip-btn" id="auth-theme-btn">🌙</button>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="segmented-tabs" role="tablist">
+        <button type="button" class="seg-tab active" data-auth-tab="login" data-i18n="login">Login</button>
+        <button type="button" class="seg-tab" data-auth-tab="register" data-i18n="register">Citizen Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="login-portal" data-i18n="selectInterface">Select Interface / Portal</label>
+          <select id="login-portal" required>
+            <option value="citizen">Citizen Interface</option>
+            <option value="field">Field Operations (Employee / Supervisor)</option>
+            <option value="management">Management & Admin Dashboard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="login-email" data-i18n="emailOrPhone">Email or Employee ID</label>
+          <input type="text" id="login-email" placeholder="e.g. ali@swat.pk or EMP-101" required />
+          <span class="field-error" id="err-login-email"></span>
+        </div>
+        <div class="form-group">
+          <label for="login-password" data-i18n="password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required minlength="4" />
+          <span class="field-error" id="err-login-password"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="signIn">Sign In</button>
+
+        <div class="demo-box">
+          <p class="demo-title" data-i18n="quickDemoLogin">Quick Demo Login (Any Role):</p>
+          <div class="demo-grid">
+            <button type="button" class="btn btn-sm btn-soft" data-demo-user="u-cit-1">👤 Citizen (Ayesha)</button>
+            <button type="button" class="btn btn-sm btn-soft" data-demo-user="u-fld-1">🛠️ Field Tech (Bilal)</button>
+            <button type="button" class="btn btn-sm btn-soft" data-demo-user="u-fld-2">👷 Supervisor (Tariq)</button>
+            <button type="button" class="btn btn-sm btn-soft" data-demo-user="u-adm-zonal">📍 Zonal Operator</button>
+            <button type="button" class="btn btn-sm btn-soft" data-demo-user="u-adm-mgr">📋 Manager / GM</button>
+            <button type="button" class="btn btn-sm btn-soft" data-demo-user="u-adm-super">🛡️ Super Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Citizen Registration Form -->
+      <form id="register-form" class="form-stack hidden" novalidate>
+        <div class="form-group">
+          <label for="reg-name" data-i18n="fullName">Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Sanaullah Khan" required minlength="3" />
+          <span class="field-error" id="err-reg-name"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-phone" data-i18n="phone">Phone Number</label>
+            <input type="tel" id="reg-phone" placeholder="0300-1234567" required />
+            <span class="field-error" id="err-reg-phone"></span>
+          </div>
+          <div class="form-group">
+            <label for="reg-cnic" data-i18n="cnic">CNIC</label>
+            <input type="text" id="reg-cnic" placeholder="15602-1234567-1" required />
+            <span class="field-error" id="err-reg-cnic"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-email" data-i18n="email">Email</label>
+            <input type="email" id="reg-email" placeholder="citizen@example.com" required />
+            <span class="field-error" id="err-reg-email"></span>
+          </div>
+          <div class="form-group">
+            <label for="reg-zone" data-i18n="zone">Zone</label>
+            <select id="reg-zone" required>
+              <option value="Mingora">Mingora</option>
+              <option value="Saidu Sharif">Saidu Sharif</option>
+              <option value="Kanju">Kanju</option>
+              <option value="Kabal">Kabal</option>
+              <option value="Matta">Matta</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-address" data-i18n="address">Address</label>
+          <input type="text" id="reg-address" placeholder="Mohalla / Street / House #" required />
+          <span class="field-error" id="err-reg-address"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-password" data-i18n="password">Password</label>
+          <input type="password" id="reg-password" placeholder="Minimum 6 characters" required minlength="6" />
+          <span class="field-error" id="err-reg-password"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="createAccount">Create Account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-brand">
+        <span class="brand-dot">💧</span>
+        <div>
+          <strong>AquaResolve</strong>
+          <small id="sidebar-role-badge">Citizen</small>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="close-sidebar-btn" aria-label="Close Menu">✕</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <div class="avatar-circle" id="user-avatar">AK</div>
+          <div class="user-mini-meta">
+            <strong id="user-display-name">User</strong>
+            <small id="user-display-role">Role</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" id="btn-logout" data-i18n="logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open Menu">☰</button>
+          <div>
+            <h2 id="page-title">Dashboard</h2>
+            <p id="page-subtitle" class="muted-text"></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Offline / Online Simulator & Sync Badge -->
+          <button type="button" class="status-pill online" id="network-toggle-btn" title="Toggle Online/Offline Simulation">
+            <span class="status-dot"></span>
+            <span id="network-status-label">Online</span>
+            <span id="sync-queue-badge" class="badge-count hidden">0</span>
+          </button>
+
+          <button type="button" class="chip-btn" id="topbar-notif-btn" aria-label="Notifications">
+            🔔 <span id="notif-unread-badge" class="badge-count hidden">0</span>
+          </button>
+
+          <button type="button" class="chip-btn" id="topbar-lang-btn">اردو</button>
+          <button type="button" class="chip-btn" id="topbar-theme-btn" aria-label="Toggle Theme">🌙</button>
+        </div>
+      </header>
+
+      <!-- Offline Banner -->
+      <div id="offline-banner" class="offline-banner hidden">
+        <span>📡 <strong data-i18n="offlineMode">Offline Mode Active:</strong> <span data-i18n="offlineDesc">Your submissions and updates are saved locally and will auto-sync when internet returns.</span></span>
+        <button type="button" class="btn btn-sm btn-soft" id="btn-go-online-sync" data-i18n="reconnectSync">Reconnect & Sync</button>
+      </div>
+
+      <!-- Dynamic Screen Container -->
+      <main id="screen-content" class="screen-content" tabindex="-1"></main>
+
+      <!-- Mobile Bottom Nav (Citizen & Field convenience) -->
+      <nav id="mobile-bottom-nav" class="mobile-bottom-nav hidden" aria-label="Quick Navigation"></nav>
+    </div>
+  </div>
+
+  <!-- Printable Report Section (Visible only in Print / PDF export) -->
+  <section id="print-report-area" class="print-only"></section>
+
+  <!-- Scripts (Classic script tags so file:// opening works without CORS errors) -->
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/citizen.js"></script>
+  <script defer src="js/field.js"></script>
+  <script defer src="js/admin.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
